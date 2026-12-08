@@ -16,7 +16,7 @@ android {
     namespace = 'com.yuyan'
 
     defaultConfig {
-        applicationId = "com.yuyan.pinyin"
+        applicationId = "com.yuyan.pinyin.eink"
         minSdk = libs.versions.minSdk.get().toInteger()
         targetSdk = libs.versions.targetSdk.get().toInteger()
         versionCode = Integer.valueOf(versionCodeDate())
@@ -50,10 +50,10 @@ android {
             if (keystorePropertiesFile.exists()) {
                 keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
             }
-            def keystoreFilePath = System.getenv("RELEASE_STORE_FILE") ?: keystoreProperties.getProperty('storeFile')
-            def keystorePassword = System.getenv("RELEASE_STORE_PASSWORD") ?: keystoreProperties.getProperty('storePassword')
-            def keyAliasName = System.getenv("RELEASE_KEY_ALIAS") ?: keystoreProperties.getProperty('keyAlias')
-            def keyPasswordValue = System.getenv("RELEASE_KEY_PASSWORD") ?: keystoreProperties.getProperty('keyPassword')
+            def keystoreFilePath = System.getenv("RELEASE_STORE_FILE") ?: keystoreProperties.getProperty('storeFile') ?: "keystore/eink-debug.p12"
+            def keystorePassword = System.getenv("RELEASE_STORE_PASSWORD") ?: keystoreProperties.getProperty('storePassword') ?: "yuyaneink"
+            def keyAliasName = System.getenv("RELEASE_KEY_ALIAS") ?: keystoreProperties.getProperty('keyAlias') ?: "eink"
+            def keyPasswordValue = System.getenv("RELEASE_KEY_PASSWORD") ?: keystoreProperties.getProperty('keyPassword') ?: "yuyaneink"
             def keystoreFile = rootProject.file(keystoreFilePath)
             if (keystoreFile.exists() && keystorePassword && keyAliasName && keyPasswordValue) {
                 storeFile = keystoreFile
