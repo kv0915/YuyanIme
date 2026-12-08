@@ -82,7 +82,8 @@ class HandwritingKeyboard(context: Context?) : TextKeyboard(context) {
     private val mEndTaperLength = 6f * density     // 收笔出锋长度
     private val mTailClampLength = 14f * density   // 收笔前限制笔宽回涨的长度
     private val mMinPointDistance = 0.7f * density
-    private val mAutoClearDelay = max(100L, 1200L - getInstance().handwriting.handWritingSpeed.getValue())
+    private val mAutoClearDelay: Long
+        get() = max(100L, 1200L - getInstance().handwriting.handWritingSpeed.getValue())
 
     init {
         clear()
@@ -178,6 +179,7 @@ class HandwritingKeyboard(context: Context?) : TextKeyboard(context) {
                         val hx = me.getHistoricalX(index, h)
                         val hy = me.getHistoricalY(index, h)
                         if (drawEInkSegment(inkCanvas, hx, hy, me.getHistoricalEventTime(h))) {
+                            recordRecognitionPoint(hx, hy)
                             minX = minOf(minX, hx)
                             minY = minOf(minY, hy)
                             maxX = maxOf(maxX, hx)
@@ -188,13 +190,15 @@ class HandwritingKeyboard(context: Context?) : TextKeyboard(context) {
                     val cx = me.getX(index)
                     val cy = me.getY(index)
                     if (drawEInkSegment(inkCanvas, cx, cy, me.eventTime)) {
+                        recordRecognitionPoint(cx, cy)
                         minX = minOf(minX, cx)
                         minY = minOf(minY, cy)
                         maxX = maxOf(maxX, cx)
                         maxY = maxOf(maxY, cy)
                         changed = true
+                    } else if (!changed) {
+                        recordRecognitionPoint(cx, cy)
                     }
-                    recordRecognitionPoint(cx, cy)
                     if (changed) invalidateSegment(minX, minY, maxX, maxY)
                     return true
                 }
@@ -279,7 +283,7 @@ class HandwritingKeyboard(context: Context?) : TextKeyboard(context) {
         mLastInkWidth = 0f
         mStrokeLength = 0f
         mVelocityReady = false
-        val widthDp = getInstance().handwriting.handWritingWidth.getValue() * 0.4f
+        val widthDp = max(1.2f, getInstance().handwriting.handWritingWidth.getValue() * 0.16f)
         mMaxWidth = max(convertDpToPx(widthDp).toFloat(), 2f)
         mMinWidth = mMaxWidth * MIN_WIDTH_RATIO
         mCurrentWidth = mMinWidth
@@ -604,7 +608,7 @@ class HandwritingKeyboard(context: Context?) : TextKeyboard(context) {
     }
 
     companion object {
-        private const val PREPARE_DELAY_MS = 3000L     // 键盘出现后多久开始预热识别引擎
+        private const val PREPARE_DELAY_MS = 300L      // 键盘出现后多久开始预热识别引擎
         private const val MIN_WIDTH_RATIO = 0.32f      // 最快时笔宽约占最大笔宽的比例
         private const val END_WIDTH_RATIO = 0.25f      // 收笔出锋处的笔宽比例
         private const val VELOCITY_FILTER_WEIGHT = 0.4f

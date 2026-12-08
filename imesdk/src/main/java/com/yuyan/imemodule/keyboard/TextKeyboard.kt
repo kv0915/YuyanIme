@@ -173,16 +173,16 @@ open class TextKeyboard(context: Context?) : BaseKeyboardView(context){
         val isEInk = mActiveTheme.name == ThemePreset.EInk.name
         val bg = GradientDrawable()
         bg.shape = GradientDrawable.RECTANGLE
-        bg.cornerRadius = if (isEInk) 0f else keyRadius.toFloat() // 设置圆角半径
+        bg.cornerRadius = keyRadius.toFloat() // 设置圆角半径
         bg.setBounds(softKey.mLeft + keyXMargin, softKey.mTop + keyYMargin, softKey.mRight - keyXMargin, softKey.mBottom - keyYMargin)
         val strokeWidth = max(1, (context.resources.displayMetrics.density + 0.5f).toInt())
         val isPressed = softKey.pressed || (mService?.hasSelection == true && softKey.code == InputModeSwitcher.USER_KEYCODE_SELECT_MODE)
         val isEnterKey = softKey.code == KeyEvent.KEYCODE_ENTER
         if (isPressed) {
             bg.setColor(mActiveTheme.keyPressHighlightColor)
-            if (isEInk) bg.setStroke(strokeWidth, mActiveTheme.keyTextColor)
+            if (isEInk && isKeyBorder) bg.setStroke(strokeWidth, mActiveTheme.keyTextColor)
             bg.draw(canvas)
-        } else if (isKeyBorder || isEInk) {
+        } else if (isKeyBorder) {
             val background = when (softKey.code) {
                 KeyEvent.KEYCODE_ENTER -> mActiveTheme.accentKeyBackgroundColor
                 KeyEvent.KEYCODE_SPACE -> mActiveTheme.functionKeyBackgroundColor

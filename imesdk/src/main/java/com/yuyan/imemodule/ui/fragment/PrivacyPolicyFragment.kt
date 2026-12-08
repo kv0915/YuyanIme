@@ -3,6 +3,7 @@ package com.yuyan.imemodule.ui.fragment
 
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.text.HtmlCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import com.yuyan.imemodule.R
@@ -26,10 +27,17 @@ class PrivacyPolicyFragment : CsPreferenceFragment() {
                     .bufferedReader()
                     .use { it.readText() }
                 Json.decodeFromString<List<PrivacyPolicy>>(jsonString).forEach {
-                    addPreference(
-                        title = it.name,
-                        summary = it.description
-                    )
+                    addPreference(Preference(requireContext()).apply {
+                        isSingleLineTitle = false
+                        isCopyingEnabled = true
+                        title = HtmlCompat.fromHtml(it.name, HtmlCompat.FROM_HTML_MODE_LEGACY)
+                        if (it.description.isNotEmpty()) {
+                            summary = HtmlCompat.fromHtml(
+                                it.description.replace("\n", "<br>"),
+                                HtmlCompat.FROM_HTML_MODE_LEGACY
+                            )
+                        }
+                    })
                 }
                 addPreference(Preference(context).apply {
                     layoutResource = R.layout.layout_privacy_policy

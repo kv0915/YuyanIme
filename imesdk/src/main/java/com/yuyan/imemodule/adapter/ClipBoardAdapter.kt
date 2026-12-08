@@ -62,9 +62,8 @@ class ClipBoardAdapter(context: Context, datas: MutableList<Clipboard>) :
         mContainer.background = GradientDrawable().apply {
             setColor(activeTheme.keyBackgroundColor)
             setShape(GradientDrawable.RECTANGLE)
-            val isEInk = ThemeManager.isEInkMode()
-            setCornerRadius(if (isEInk) 0f else ThemeManager.prefs.keyRadius.getValue().toFloat()) // 设置圆角半径
-            if (isEInk) {
+            setCornerRadius(ThemeManager.prefs.keyRadius.getValue().toFloat()) // 设置圆角半径
+            if (ThemeManager.isEInkMode() && ThemeManager.prefs.keyBorder.getValue()) {
                 setStroke(dip2px(1), activeTheme.keyTextColor)
             }
         }

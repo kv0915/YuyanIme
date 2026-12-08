@@ -243,7 +243,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         val handWritingWidth = int(
             R.string.paint_thickness,
             "hand_writing_width",
-            35,
+            15,
             0,
             100,
             "%",
