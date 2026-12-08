@@ -21,11 +21,14 @@ internal class RecEngine(
     }
 
     private var isInitialized = false
+    @Volatile
+    private var engineError: String? = null
 
     private val preprocessor = ImagePreprocessor()
     private val predictor = Predictor(context, cpuThreads, powerMode)
 
     val isReady: Boolean get() = isInitialized && predictor.isReady()
+    val lastError: String? get() = predictor.lastError ?: engineError
 
     fun load(): Boolean {
         if (isInitialized) return true
@@ -40,8 +43,10 @@ internal class RecEngine(
         if (!isInitialized || strokes.isEmpty()) return emptyList()
 
         return try {
+            engineError = null
             recognizeLine(strokes)
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
+            engineError = "RecEngine: ${e.message ?: e.javaClass.simpleName}"
             emptyList()
         }
     }

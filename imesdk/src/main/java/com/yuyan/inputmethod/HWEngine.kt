@@ -17,10 +17,19 @@ object HWEngine {
         val parsed = ShortStrokeParser.parse(strokes)
         if (parsed.isEmpty()) return
 
-        if (!HandwritingRecognizer.isReady && !HandwritingRecognizer.initialize(Launcher.instance.context)) return
+        if (!HandwritingRecognizer.isReady && !HandwritingRecognizer.initialize(Launcher.instance.context)) {
+            val err = HandwritingRecognizer.lastError ?: "HW init failed"
+            recogResult.onSucess(arrayOf(CandidateListItem("", "[ERR] $err")))
+            return
+        }
 
         val candidates = HandwritingRecognizer.recognizeBlocking(parsed)
-        if (candidates.isEmpty()) return
+        if (candidates.isEmpty()) {
+            HandwritingRecognizer.lastError?.let { err ->
+                recogResult.onSucess(arrayOf(CandidateListItem("", "[ERR] $err")))
+            }
+            return
+        }
 
         val items = ArrayList<CandidateListItem>(candidates.size)
         val seen = HashSet<String>(candidates.size)

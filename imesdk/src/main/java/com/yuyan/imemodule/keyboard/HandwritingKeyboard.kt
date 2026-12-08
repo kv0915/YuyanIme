@@ -10,7 +10,10 @@ import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import android.graphics.PorterDuffXfermode
+import android.os.Handler
+import android.os.Looper
 import android.view.MotionEvent
+import android.widget.Toast
 import androidx.core.graphics.createBitmap
 import com.yuyan.imemodule.data.theme.Theme
 import com.yuyan.imemodule.data.theme.ThemeManager
@@ -543,13 +546,21 @@ class HandwritingKeyboard(context: Context?) : TextKeyboard(context) {
 
     private val mAutoClearRunnable = Runnable { clear() }
 
+    private val mainHandler = Handler(Looper.getMainLooper())
+
     private fun recognitionData() {
         if (mSBPoint.isEmpty()) return
         val service = mService ?: return
         val data = mSBPoint.toMutableList()
         recognitionExecutor.execute {
             HWEngine.recognitionData(data) { item ->
-                service.postDelayed({ service.responseHandwritingResultEvent(item) }, 20)
+                mainHandler.post {
+                    val first = item.firstOrNull()?.text
+                    if (first != null && first.startsWith("[ERR] ")) {
+                        Toast.makeText(context, first, Toast.LENGTH_LONG).show()
+                    }
+                    service.responseHandwritingResultEvent(item)
+                }
             }
         }
     }

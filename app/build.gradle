@@ -43,6 +43,10 @@ android {
         }
     }
 
+    androidResources {
+        noCompress += ['nb', 'txt']
+    }
+
     signingConfigs {
         release {
             def keystorePropertiesFile = rootProject.file("keystore/keystore.properties")

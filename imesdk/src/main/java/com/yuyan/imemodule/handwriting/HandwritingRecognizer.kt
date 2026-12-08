@@ -12,7 +12,7 @@ import java.util.concurrent.Executors
 object HandwritingRecognizer {
 
     private val cpuThreads: Int = resolveCpuThreads()
-    private val powerMode: Int = HandWriting.POWER_MODE_HIGH
+    private val powerMode: Int = HandWriting.POWER_MODE_NO_BIND
 
     private val worker: ExecutorService by lazy {
         Executors.newSingleThreadExecutor { runnable ->
@@ -24,6 +24,9 @@ object HandwritingRecognizer {
 
     val isReady: Boolean
         get() = engine?.isReady == true
+
+    val lastError: String?
+        get() = engine?.lastError
 
     private fun resolveCpuThreads(): Int {
         val cores = Runtime.getRuntime().availableProcessors()
@@ -67,7 +70,7 @@ object HandwritingRecognizer {
         if (!target.isReady || strokes.isEmpty()) return emptyList()
         return try {
             target.recognize(strokes)
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             emptyList()
         }
     }

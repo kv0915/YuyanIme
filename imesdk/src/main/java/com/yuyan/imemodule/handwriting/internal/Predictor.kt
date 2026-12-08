@@ -74,21 +74,31 @@ internal class Predictor(
     private var runtime: HandWriting? = null
     private var decoder: CtcDecoder? = null
     private var expectedClasses = 0
-
+    @Volatile
+    var lastError: String? = null
+        private set
 
     fun isReady(): Boolean = runtime != null && decoder != null
 
     fun load(): Boolean {
+        lastError = null
         if (!HandWriting.isAvailable()) {
+            lastError = "SO load failed: ${HandWriting.loadError ?: "unknown"}"
             return false
         }
-        val modelFile = materializeModel(context) ?: return false
+        val modelFile = materializeModel(context)
+        if (modelFile == null) {
+            lastError = "Model materialize failed (hw/rec.nb)"
+            return false
+        }
         if (modelFile.length() < MIN_MODEL_BYTES) {
+            lastError = "Model too small: ${modelFile.length()}"
             return false
         }
 
         val dictionary = readDictionary()
         if (dictionary == null || dictionary.size < 1000) {
+            lastError = "Dict load failed: ${dictionary?.size ?: "null"}"
             return false
         }
 
@@ -97,10 +107,18 @@ internal class Predictor(
             decoder = CtcDecoder(dictionary)
             expectedClasses = dictionary.size + 2
             true
-        } catch (e: Exception) {
-            runtime = null
-            decoder = null
-            false
+        } catch (e: Throwable) {
+            try {
+                runtime = HandWriting.create(context, modelFile.absolutePath, 1, HandWriting.POWER_MODE_NO_BIND)
+                decoder = CtcDecoder(dictionary)
+                expectedClasses = dictionary.size + 2
+                true
+            } catch (e2: Throwable) {
+                runtime = null
+                decoder = null
+                lastError = "Create failed: ${e2.message ?: e2.javaClass.simpleName}"
+                false
+            }
         }
     }
 
@@ -126,7 +144,8 @@ internal class Predictor(
             decoder.decodeBeam(output.data, timesteps, classes)
                 .filter { it.text.isNotBlank() }
                 .map { Candidate(it.text, it.confidence) }
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
+            lastError = "Predict failed: ${e.message ?: e.javaClass.simpleName}"
             emptyList()
         }
     }

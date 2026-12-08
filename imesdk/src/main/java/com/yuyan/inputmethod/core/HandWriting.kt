@@ -45,11 +45,15 @@ class HandWriting private constructor(private var handle: Long) {
         const val POWER_MODE_FULL = 2
         const val POWER_MODE_NO_BIND = 3
 
+        var loadError: String? = null
+            private set
+
         private val loaded: Boolean by lazy {
             try {
                 System.loadLibrary(LIB_NAME)
                 true
             } catch (t: Throwable) {
+                loadError = "${t.javaClass.simpleName}: ${t.message}"
                 false
             }
         }
