@@ -16,7 +16,7 @@ android {
     namespace = 'com.yuyan'
 
     defaultConfig {
-        applicationId = "com.yuyan.pinyin.eink"
+        applicationId = "com.yuyan.pinyin"
         minSdk = libs.versions.minSdk.get().toInteger()
         targetSdk = libs.versions.targetSdk.get().toInteger()
         versionCode = Integer.valueOf(versionCodeDate())
@@ -85,7 +85,6 @@ android {
             signingConfig = signingConfigs.release
         }
         debug {
-            applicationIdSuffix = ".debug"
             signingConfig = signingConfigs.release
         }
     }
