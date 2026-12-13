@@ -2,7 +2,7 @@
 # 构建工具链
 agp = "8.12.2"
 kotlin = "2.3.0"
-ksp = "2.3.6"
+ksp = "2.3.3"
 # 库版本
 coroutines = "1.11.0"
 serializationJson = "1.10.0"
