@@ -24,7 +24,9 @@ object SkbMenuOrderManager {
     private fun loadBarMenus(): MutableList<SkbFunItem> {
         val items = mutableListOf<SkbFunItem>()
         DataBaseKT.instance.skbFunDao().getALlBarMenu().forEach { bean ->
-            menuSkbFunsPreset[SkbMenuMode.decode(bean.name)]?.let(items::add)
+            runCatching { SkbMenuMode.decode(bean.name) }.getOrNull()?.let { mode ->
+                menuSkbFunsPreset[mode]?.let(items::add)
+            }
         }
         return items
     }

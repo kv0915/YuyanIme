@@ -54,6 +54,7 @@ abstract class DataBaseKT : RoomDatabase() {
             .addMigrations(MIGRATION_1_2)
             .addMigrations(MIGRATION_2_3)
             .addMigrations(MIGRATION_3_4)
+            .fallbackToDestructiveMigration(true)
             .addCallback(object :Callback(){
                 override fun onCreate(db: SupportSQLiteDatabase) {
                     super.onCreate(db)

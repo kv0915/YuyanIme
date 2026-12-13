@@ -17,7 +17,11 @@ class ThemeSelectPreference(context: Context, private val defaultTheme: Theme) :
     }
 
     private val currentThemeName
-        get() = getPersistedString(defaultTheme.name)
+        get() = try {
+            getPersistedString(defaultTheme.name)
+        } catch (e: Exception) {
+            defaultTheme.name
+        }
 
     override fun onClick() {
         val view = ResponsiveThemeListView(context).apply {

@@ -88,6 +88,12 @@ object UserDataManager {
                 val metadataFile = zipStream.extract(tempDir).find { it.name == "metadata.json" } ?: errorRuntime(R.string.exception_user_data_metadata)
                 val metadata = json.decodeFromString<Metadata>(metadataFile.readText())
                 copyDir(File(tempDir, "shared_prefs"), sharedPrefsDir)
+                // 清理旧 WAL/SHM 文件，防止与导入的数据库主体不匹配导致损坏
+                dataBasesDir.listFiles()?.forEach { file ->
+                    if (file.name.endsWith("-wal") || file.name.endsWith("-shm") || file.name.endsWith("-journal")) {
+                        file.delete()
+                    }
+                }
                 copyDir(File(tempDir, "databases"), dataBasesDir)
                 copyDir(File(tempDir, "external"), externalDir)
                 metadata

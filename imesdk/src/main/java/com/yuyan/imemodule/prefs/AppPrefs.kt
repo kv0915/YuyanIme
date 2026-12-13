@@ -403,12 +403,21 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
             if (sharedPreferences.getBoolean(feedbackKeysMigrated, false)) {
                 return
             }
-            val sound = sharedPreferences.getInt("key_press_vibration_amplitude", 0)
-            val vibration = sharedPreferences.getInt("key_press_sound_volume", 0)
+            val sound = runCatching { sharedPreferences.getInt("key_press_vibration_amplitude", 0) }.getOrDefault(0)
+            val vibration = runCatching { sharedPreferences.getInt("key_press_sound_volume", 0) }.getOrDefault(0)
             sharedPreferences.edit {
                 putInt("key_press_sound_volume", sound)
                 putInt("key_press_vibration_amplitude", vibration)
                 putBoolean(feedbackKeysMigrated, true)
+            }
+        }
+
+        fun sanitizePreferences() {
+            val appPrefs = instance ?: return
+            appPrefs.providers.forEach { provider ->
+                provider.managedPreferences.values.forEach { pref ->
+                    runCatching { pref.getValue() }
+                }
             }
         }
 
@@ -418,8 +427,8 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         fun init(sharedPreferences: SharedPreferences) {
             if (instance != null)
                 return
-            migrateFeedbackKeys(sharedPreferences)
-            migrateCandidateTextSize(sharedPreferences)
+            runCatching { migrateFeedbackKeys(sharedPreferences) }
+            runCatching { migrateCandidateTextSize(sharedPreferences) }
             instance = AppPrefs(sharedPreferences)
             sharedPreferences.registerOnSharedPreferenceChangeListener(getInstance().onSharedPreferenceChangeListener)
         }

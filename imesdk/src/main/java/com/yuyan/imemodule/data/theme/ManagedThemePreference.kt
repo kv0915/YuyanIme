@@ -17,10 +17,14 @@ class ManagedThemePreference(
         sharedPreferences.edit { putString(key, value.name) }
     }
 
-    override fun getValue(): Theme =
+    override fun getValue(): Theme = try {
         sharedPreferences.getString(key, null)?.let { name ->
             ThemeManager.getAllThemes().find { it.name == name }
         } ?: defaultValue
+    } catch (e: Exception) {
+        setValue(defaultValue)
+        defaultValue
+    }
 
     override fun putValueTo(editor: SharedPreferences.Editor) {
         editor.putString(key, getValue().name)
