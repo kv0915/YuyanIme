@@ -32,14 +32,12 @@ open class SettingsActivity : AppCompatActivity() {
         val binding =ActivitySettingsBinding.inflate(layoutInflater)
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
             val statusBars = windowInsets.getInsets(WindowInsetsCompat.Type.statusBars())
-            val cutout = windowInsets.getInsets(WindowInsetsCompat.Type.displayCutout())
             val navBars = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars())
             binding.root.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                leftMargin = maxOf(navBars.left, cutout.left)
-                rightMargin = maxOf(navBars.right, cutout.right)
-                bottomMargin = navBars.bottom
+                leftMargin = navBars.left
+                rightMargin = navBars.right
             }
-            binding.toolbar.topPadding = maxOf(statusBars.top, cutout.top)
+            binding.toolbar.topPadding = statusBars.top
             windowInsets
         }
         setContentView(binding.root)

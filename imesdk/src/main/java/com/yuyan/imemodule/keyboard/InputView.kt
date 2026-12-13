@@ -703,15 +703,11 @@ class InputView(context: Context, private val service: ImeService) : IKeyboardVi
 
     private fun updateNavbarBottom(insets: WindowInsetsCompat?) {
         insets ?: return
-        val navVisible = insets.isVisible(WindowInsetsCompat.Type.navigationBars())
-        val navBottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
-        val tappableBottom = insets.getInsets(WindowInsetsCompat.Type.tappableElement()).bottom
-        val gestureBottom = insets.getInsets(WindowInsetsCompat.Type.systemGestures()).bottom
-        val bottom = when {
-            navBottom > 0 || tappableBottom > 0 -> maxOf(navBottom, tappableBottom)
-            navVisible -> maxOf(gestureBottom, navBarHeightFromResources())
-            else -> gestureBottom
-        }
+        val bottom = maxOf(
+            insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom,
+            insets.getInsets(WindowInsetsCompat.Type.tappableElement()).bottom,
+            insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.navigationBars()).bottom
+        ).takeIf { it > 0 } ?: navBarHeightFromResources()
         EnvironmentSingleton.instance.systemNavbarWindowsBottom = bottom
         applyBottomHolderHeight()
     }

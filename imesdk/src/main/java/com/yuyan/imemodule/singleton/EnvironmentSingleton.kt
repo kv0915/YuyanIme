@@ -75,14 +75,7 @@ class EnvironmentSingleton private constructor() {
         } else {
             keyboardHeightRatio = AppPrefs.getInstance().internal.keyboardHeightRatio.getValue()
         }
-        val rawSkbHeight = (screenHeightVertical * keyboardHeightRatio).toInt()
-        val tabletThresholdPx = DevicesUtils.dip2px(600)
-        skbHeight = if (min(mScreenWidth, mScreenHeight) >= tabletThresholdPx) {
-            val maxTabletSkbHeight = DevicesUtils.dip2px(if (isLandscape) 300 else 360)
-            min(rawSkbHeight, maxTabletSkbHeight)
-        } else {
-            rawSkbHeight
-        }
+        skbHeight = (screenHeightVertical * keyboardHeightRatio).toInt()
         candidateTextSize = AppPrefs.getInstance().keyboardSetting.candidateTextSize.getValue().toFloat()
         heightForCandidatesArea = DevicesUtils.dip2px(candidateTextSize * 2.1f).coerceIn(DevicesUtils.dip2px(42), DevicesUtils.dip2px(62))
         heightForCandidates = (heightForCandidatesArea * 0.66f).toInt()
