@@ -11,8 +11,17 @@ if (versionPropsFile.exists()) {
     versionPropsFile.withInputStream { versionProps.load(it) }
 }
 
-def appVersionName = project.findProperty('appVersionName') ?: versionProps.getProperty('versionName', '0.0.0')
-def appVersionCode = (project.findProperty('appVersionCode') ?: versionProps.getProperty('versionCode', '1')).toInteger()
+def rawVersionTag = (project.findProperty('appVersionTag') ?: System.getenv('APP_VERSION_TAG') ?: '').toString().trim()
+def cleanVersionTag = rawVersionTag.replaceFirst(/^v/, '')
+def tagDigits = cleanVersionTag.replaceAll(/[^0-9]/, '')
+if (tagDigits.length() > 9) {
+    tagDigits = tagDigits.substring(0, 9)
+}
+
+def appVersionName = project.findProperty('appVersionName')
+    ?: (cleanVersionTag ? cleanVersionTag : versionProps.getProperty('versionName', '0.0.0'))
+def appVersionCode = (project.findProperty('appVersionCode')
+    ?: (tagDigits ? tagDigits : versionProps.getProperty('versionCode', '1'))).toInteger()
 
 android {
     compileSdk = libs.versions.compileSdk.get().toInteger()
@@ -94,7 +103,10 @@ android {
     androidComponents {
         onVariants(selector().all()) { variant ->
             variant.outputs.forEach { output ->
-                output.outputFileName.set("yuyanIme_${appVersionCode}_${variant.buildType}.apk")
+                def apkName = cleanVersionTag
+                    ? "MoYanIME-${cleanVersionTag}.apk"
+                    : "MoYanIME-${appVersionName}-${variant.buildType}.apk"
+                output.outputFileName.set(apkName)
             }
         }
     }
