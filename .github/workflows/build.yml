@@ -32,12 +32,12 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x gradlew
 
-      - name: Build Offline Debug APK
-        run: ./gradlew assembleOfflineDebug --stacktrace
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug --stacktrace
 
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: YuyanIme-Eink-Debug-APK
-          path: app/build/outputs/apk/offline/debug/*.apk
+          path: app/build/outputs/apk/**/*.apk
           if-no-files-found: error
